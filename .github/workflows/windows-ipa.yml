@@ -1,0 +1,62 @@
+name: Build unsigned IPA for Windows
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-ipa:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select newest Xcode
+        run: |
+          XCODE=$(ls -d /Applications/Xcode*.app | sort -V | tail -n 1)
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Create config
+        env:
+          KAKAO_REST_API_KEY: ${{ secrets.KAKAO_REST_API_KEY }}
+        run: |
+          printf 'KAKAO_REST_API_KEY = %s\n' "$KAKAO_REST_API_KEY" > Config.xcconfig
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Archive unsigned
+        run: |
+          xcodebuild archive \
+            -project MotoWatchNav.xcodeproj \
+            -scheme MotoWatchNav \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/MotoWatchNav.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Package IPA and verify Watch app is embedded
+        run: |
+          APP=$(find "$RUNNER_TEMP/MotoWatchNav.xcarchive/Products/Applications" -maxdepth 1 -name 'MotoWatchNav.app' | head -n 1)
+          echo "App: $APP"
+          ls -la "$APP"
+          if ! ls "$APP"/Watch/*.app >/dev/null 2>&1; then
+            echo "워치 앱이 IPA 안에 없습니다. 프로젝트 설정을 확인하세요."
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/Payload"
+          cp -R "$APP" "$RUNNER_TEMP/Payload/"
+          cd "$RUNNER_TEMP"
+          zip -r MotoWatch-unsigned.ipa Payload >/dev/null
+          ls -lh MotoWatch-unsigned.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MotoWatch-unsigned-ipa
+          path: ${{ runner.temp }}/MotoWatch-unsigned.ipa
+          if-no-files-found: error
