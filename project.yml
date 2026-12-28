@@ -1,0 +1,75 @@
+name: MotoWatchNav
+options:
+  bundleIdPrefix: com.motowatchnav
+  deploymentTarget:
+    iOS: "17.0"
+    watchOS: "10.0"
+configFiles:
+  Debug: Config.xcconfig
+  Release: Config.xcconfig
+targets:
+  MotoWatchNav:
+    type: application
+    platform: iOS
+    sources:
+      - iOS
+      - Shared
+    dependencies:
+      - target: MotoWatchNavWatch
+        embed: true
+    info:
+      path: iOS/Info.plist
+      properties:
+        CFBundleDisplayName: MotoWatch
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        NSLocationWhenInUseUsageDescription: 오토바이 경로 안내와 현재 위치 확인에 사용합니다.
+        NSLocationAlwaysAndWhenInUseUsageDescription: 주행 중 아이폰 화면이 꺼져 있어도 경로 안내를 계속하기 위해 사용합니다.
+        UIBackgroundModes:
+          - location
+          - audio
+        KAKAO_REST_API_KEY: $(KAKAO_REST_API_KEY)
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.motowatchnav.app
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.0"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+  MotoWatchNavWatch:
+    type: application
+    platform: watchOS
+    sources:
+      - Watch
+      - Shared
+    info:
+      path: Watch/Info.plist
+      properties:
+        CFBundleDisplayName: MotoWatch
+        WKApplication: true
+        WKCompanionAppBundleIdentifier: com.motowatchnav.app
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.motowatchnav.app.watchkitapp
+        SKIP_INSTALL: "YES"
+        TARGETED_DEVICE_FAMILY: "4"
+        SWIFT_VERSION: "5.0"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+schemes:
+  MotoWatchNav:
+    build:
+      targets:
+        MotoWatchNav: all
+        MotoWatchNavWatch: all
+    run:
+      config: Debug
+  MotoWatchNavWatch:
+    build:
+      targets:
+        MotoWatchNavWatch: all
+    run:
+      config: Debug

@@ -1,0 +1,38 @@
+# Codemagic 대안 템플릿.
+# Codemagic에서 App Store Connect integration을 먼저 연결하고,
+# 환경 변수 BUNDLE_ID, KAKAO_REST_API_KEY를 설정한 뒤 사용하세요.
+workflows:
+  ios-testflight:
+    name: MotoWatch TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: $BUNDLE_ID
+      vars:
+        XCODE_PROJECT: MotoWatchNav.xcodeproj
+        XCODE_SCHEME: MotoWatchNav
+    scripts:
+      - name: Install XcodeGen
+        script: brew install xcodegen
+      - name: Prepare config and bundle ID
+        script: |
+          printf 'KAKAO_REST_API_KEY = %s\n' "$KAKAO_REST_API_KEY" > Config.xcconfig
+          if [ -n "$BUNDLE_ID" ]; then
+            sed -i '' "s/com.example.motowatchnav/$BUNDLE_ID/g" project.yml
+          fi
+          xcodegen generate
+      - name: Set up code signing
+        script: xcode-project use-profiles
+      - name: Build IPA
+        script: |
+          xcode-project build-ipa \
+            --project "$XCODE_PROJECT" \
+            --scheme "$XCODE_SCHEME"
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

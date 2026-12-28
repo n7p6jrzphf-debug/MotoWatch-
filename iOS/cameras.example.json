@@ -1,0 +1,50 @@
+[
+  {
+    "coordinate": {
+      "latitude": 37.4982,
+      "longitude": 127.0276
+    },
+    "id": "demo-camera-1",
+    "kind": "signalSpeed",
+    "name": "강남역 사거리 후방 단속 (예시)",
+    "speedLimitKmh": 50,
+    "captureDirection": "rear"
+  },
+  {
+    "coordinate": {
+      "latitude": 37.4895,
+      "longitude": 127.019
+    },
+    "id": "demo-camera-2",
+    "kind": "speed",
+    "name": "서초대로 후방 단속 (예시)",
+    "speedLimitKmh": 60,
+    "captureDirection": "rear"
+  },
+  {
+    "id": "demo-section-start",
+    "coordinate": {
+      "latitude": 37.4923,
+      "longitude": 127.0272
+    },
+    "kind": "section",
+    "speedLimitKmh": 50,
+    "name": "강남대로 구간단속 시작 후방 단속 (예시)",
+    "captureDirection": "rear",
+    "sectionLengthMeters": 2400,
+    "sectionPosition": "start"
+  },
+  {
+    "id": "demo-section-end",
+    "coordinate": {
+      "latitude": 37.4875,
+      "longitude": 127.0105
+    },
+    "kind": "section",
+    "speedLimitKmh": 50,
+    "name": "강남대로 구간단속 종료 후방 단속 (예시)",
+    "captureDirection": "rear",
+    "sectionLengthMeters": 2400,
+    "sectionPosition": "end"
+  }
+]

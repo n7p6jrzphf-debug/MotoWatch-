@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MotoWatch 워치 지도 미리보기</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+    background: radial-gradient(circle at 50% 20%, #2b2118, #111 62%);
+    color: #fff; padding: 28px 16px;
+  }
+  .wrap { text-align: center; }
+  h1 { font-size: 22px; margin: 0 0 6px; }
+  p { color: #bbb; margin: 0 0 22px; font-size: 14px; }
+  .watch {
+    width: min(80vw, 310px); aspect-ratio: 0.82; margin: 0 auto;
+    background: #101418; border: 10px solid #333; border-radius: 58px;
+    box-shadow: 0 24px 70px rgba(0,0,0,.65), inset 0 0 0 2px #555;
+    overflow: hidden; position: relative; text-align: left;
+  }
+  .watch::after {
+    content: ""; position: absolute; right: -22px; top: 86px;
+    width: 10px; height: 54px; border-radius: 6px; background: #555;
+  }
+  .map { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .top {
+    position: absolute; top: 14px; left: 14px; right: 14px;
+    display: flex; justify-content: space-between; gap: 8px;
+  }
+  .chip {
+    background: rgba(0,0,0,.74); border-radius: 999px; padding: 5px 9px;
+    font-size: 12px; font-variant-numeric: tabular-nums;
+  }
+  .camera-banner {
+    position: absolute; top: 48px; left: 12px; right: 12px;
+    background: #ff9500; color: #fff; border-radius: 16px;
+    padding: 9px 11px; font-size: 14px; font-weight: 800; display: none;
+  }
+  .camera-banner small { display: block; font-weight: 600; opacity: .9; margin-top: 1px; }
+  .card {
+    position: absolute; left: 12px; right: 12px; bottom: 12px;
+    background: rgba(0,0,0,.86); border-radius: 20px; padding: 13px;
+    display: flex; gap: 12px; align-items: center;
+  }
+  .arrow { font-size: 48px; line-height: 1; color: #ff9500; font-weight: 800; width: 54px; text-align: center; }
+  .main { font-size: 20px; font-weight: 800; }
+  .road, .remaining { color: #aaa; font-size: 13px; margin-top: 2px; }
+  .controls { margin-top: 24px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  button {
+    border: 0; border-radius: 999px; padding: 11px 18px; font-size: 15px; font-weight: 700;
+    background: #ff9500; color: #111; cursor: pointer;
+  }
+  button.secondary { background: #333; color: #fff; }
+  .haptic { min-height: 22px; color: #ffb340; margin-top: 14px; font-size: 14px; }
+</style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>MotoWatch</h1>
+    <p>Apple Watch 지도 + 이륜차 전용 경로 · 후방 카메라만</p>
+    <section class="watch" aria-label="워치 지도 안내 화면">
+      <svg class="map" viewBox="0 0 310 378" preserveAspectRatio="none" aria-hidden="true">
+        <rect width="310" height="378" fill="#17202a"/>
+        <g stroke="#2c3a48" stroke-width="15" stroke-linecap="round">
+          <path d="M-20 80 H330"/><path d="M-20 170 H330"/><path d="M-20 285 H330"/>
+          <path d="M55 -20 V400"/><path d="M145 -20 V400"/><path d="M235 -20 V400"/>
+          <path d="M-20 330 L330 40" stroke-width="10"/>
+        </g>
+        <g fill="#223140">
+          <rect x="70" y="95" width="58" height="58" rx="8"/>
+          <rect x="160" y="95" width="58" height="58" rx="8"/>
+          <rect x="70" y="190" width="58" height="72" rx="8"/>
+          <rect x="250" y="190" width="48" height="72" rx="8"/>
+        </g>
+        <path id="route" d="M155 350 V205 Q155 170 190 170 H275" fill="none" stroke="#ff9500" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="275" cy="170" r="11" fill="#ff3b30" stroke="#fff" stroke-width="4"/>
+        <g transform="translate(155 170)">
+          <circle r="16" fill="#ff3b30" stroke="#fff" stroke-width="3"/>
+          <text y="5" text-anchor="middle" fill="#fff" font-size="14" font-weight="800">50</text>
+        </g>
+        <g transform="translate(235 170)">
+          <circle r="16" fill="#ff3b30" stroke="#fff" stroke-width="3"/>
+          <text y="5" text-anchor="middle" fill="#fff" font-size="14" font-weight="800">60</text>
+        </g>
+        <g id="rider" transform="translate(155 292)">
+          <circle r="17" fill="#0a84ff" stroke="#fff" stroke-width="4"/>
+          <path d="M0 -10 L7 8 L0 3 L-7 8 Z" fill="#fff"/>
+        </g>
+        <text x="82" y="72" fill="#8fa3b8" font-size="13">테헤란로</text>
+        <text x="238" y="145" fill="#8fa3b8" font-size="13">강남대로</text>
+      </svg>
+      <div class="top"><span class="chip" id="speed">42 km/h</span><span class="chip" id="eta">오후 3:24</span></div>
+      <div class="camera-banner" id="cameraBanner"></div>
+      <div class="card">
+        <div class="arrow" id="arrow">↑</div>
+        <div>
+          <div class="main" id="main">820 m 후 직진</div>
+          <div class="road" id="road">테헤란로</div>
+          <div class="remaining" id="remaining">6.4 km · 18분 남음</div>
+        </div>
+      </div>
+    </section>
+    <div class="controls">
+      <button id="next">다음 안내</button>
+      <button class="secondary" id="reset">처음부터</button>
+    </div>
+    <div class="haptic" id="haptic">진동 패턴: 직진 1회</div>
+  </main>
+<script>
+  const states = [
+    { arrow: "↑", main: "820 m 후 직진", road: "테헤란로", remaining: "6.4 km · 18분 남음", speed: "42 km/h", eta: "오후 3:24", haptic: "진동 패턴: 직진 1회", camera: "", rider: "translate(155 292)" },
+    { arrow: "↱", main: "300 m 후 우회전", road: "강남대로", remaining: "5.6 km · 16분 남음", speed: "38 km/h", eta: "오후 3:24", haptic: "진동 패턴: 우회전 3회", camera: "300 m 앞 후방 신호·후방 과속 단속카메라<small>제한속도 50 km/h</small>", rider: "translate(155 238)" },
+    { arrow: "↱", main: "80 m 후 우회전", road: "강남대로", remaining: "5.3 km · 15분 남음", speed: "24 km/h", eta: "오후 3:24", haptic: "진동 패턴: 우회전 3회 · 임박", camera: "80 m 앞 후방 신호·후방 과속 단속카메라<small>제한속도 50 km/h</small>", rider: "translate(158 198)" },
+    { arrow: "↰", main: "450 m 후 좌회전", road: "서초대로", remaining: "4.2 km · 12분 남음", speed: "45 km/h", eta: "오후 3:23", haptic: "진동 패턴: 좌회전 2회", camera: "", rider: "translate(205 170) rotate(90)" },
+    { arrow: "⬈", main: "1.2 km 후 오른쪽 방향", road: "반포대로", remaining: "2.8 km · 8분 남음", speed: "51 km/h", eta: "오후 3:22", haptic: "진동 패턴: 완만한 방향 1회", camera: "450 m 앞 후방 과속 단속카메라<small>제한속도 60 km/h</small>", rider: "translate(242 170) rotate(90)" },
+    { arrow: "⚑", main: "120 m 후 목적지 도착", road: "목적지", remaining: "120 m · 1분 남음", speed: "18 km/h", eta: "오후 3:21", haptic: "진동 패턴: 도착 성공 패턴", camera: "", rider: "translate(264 170) rotate(90)" }
+  ];
+  let index = 0;
+  function render() {
+    const s = states[index];
+    for (const field of ["arrow", "main", "road", "remaining", "speed", "eta", "haptic"]) {
+      document.getElementById(field).textContent = s[field];
+    }
+    document.getElementById("rider").setAttribute("transform", s.rider);
+    const banner = document.getElementById("cameraBanner");
+    banner.innerHTML = s.camera;
+    banner.style.display = s.camera ? "block" : "none";
+  }
+  document.getElementById("next").addEventListener("click", () => {
+    index = (index + 1) % states.length;
+    render();
+    if (navigator.vibrate) navigator.vibrate(index === 3 ? [80, 80, 80] : index === 1 || index === 2 ? [80, 80, 80, 80, 80] : 80);
+  });
+  document.getElementById("reset").addEventListener("click", () => { index = 0; render(); });
+  render();
+</script>
+</body>
+</html>
